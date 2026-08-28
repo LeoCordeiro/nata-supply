@@ -9,4 +9,8 @@ window.SITE = {
   reclameAquiUrl: 'https://www.reclameaqui.com.br/empresa/natasupply/',
   cidade: 'Resende',
   uf: 'RJ',
+  razaoSocial: 'NATA ANDRADE COMÉRCIO DE BEBIDAS E ALIMENTOS EM GERAL LTDA',
+  nomeFantasia: 'Nata Supply',
+  cnpj: '60.089.843/0001-38',
+  comarca: 'Resende, Rio de Janeiro',
 };

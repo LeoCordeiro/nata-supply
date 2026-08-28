@@ -1,5 +1,7 @@
 # Nata Supply
 
+Nata Andrade Comércio de Bebidas e Alimentos em Geral LTDA · CNPJ 60.089.843/0001-38
+
 Site institucional da Nata Supply — abastecimento para estabelecimentos em Resende
 e região: alimentos, bebidas e insumos para bar, restaurante, mercado e padaria,
 num pedido só.
@@ -42,7 +44,7 @@ marca/      logo em SVG, favicon e sistema de cor
 
 ## Onde mexer em quê
 
-- **Contato (WhatsApp, e-mail, redes):** `assets/js/site.js` e o rodapé das páginas.
+- **Contato e dados da empresa:** `assets/js/site.js` e o rodapé das páginas.
 - **Cor:** `marca/SISTEMA-DE-COR.md` traz a paleta com o contraste já medido. Cor
   nova sem passar por lá tende a reprovar em acessibilidade.
 - **Formulários:** `assets/js/formulario.js`. Ambos entregam por WhatsApp com
@@ -65,9 +67,6 @@ precisa ser revista junto.
 
 ## Pendências
 
-- **Razão social, CNPJ e comarca** — marcados como `[a preencher]` em
-  `privacidade.html` e `termos.html`. São os campos que faltam para as páginas
-  legais valerem.
 - Prazos da política de repasse a confirmar contra a operação real.
 - Nav sem menu no celular — os links do topo somem abaixo de 768px.
 - Textos dos modelos de parceria a revisar com a empresa.
