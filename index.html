@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nata Supply — Abastecimento para Estabelecimentos</title>
+<!-- fontes -->
+<!-- Inter + Space Grotesk auto-hospedadas -->
+<link rel="icon" href="/favicon.ico" sizes="any"/>
+<link rel="icon" href="/marca/favicon.svg" type="image/svg+xml"/>
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png"/>
+<link rel="manifest" href="/site.webmanifest"/>
+<meta name="theme-color" content="#013522"/>
+<link href="assets/css/fontes.css" rel="stylesheet"/>
+<!-- estilos -->
+<!-- Animacoes: pulso, barra de rolagem e cor de selecao -->
+<link href="assets/css/animations.css" rel="stylesheet"/>
+<!-- Garante conteudo visivel se o JS de animacao falhar -->
+<link href="assets/css/scroll-fixes.css" rel="stylesheet"/>
+
+<!-- Tailwind runtime: powers utility classes used throughout the layout -->
+<script src="assets/vendor/tailwind.js"></script>
+<!-- Iconify web component: renders all <iconify-icon> elements in the page -->
+<script src="assets/vendor/iconify-icon.js"></script>
+<!-- Cena WebGL de fundo -->
+<script src="assets/vendor/three.js"></script>
+<!-- GSAP core: scroll-driven animations across hero, process, gallery, testimonials, pricing, contact -->
+<script src="assets/vendor/gsap.js"></script>
+<!-- GSAP ScrollTrigger plugin: required by scene-and-animations.js -->
+<script src="assets/vendor/scroll-trigger.js"></script>
+<style>
+/* Trilha do processo: no celular os tres marcos nao cabem lado a lado com o
+   mesmo respiro — reduz o intervalo, impede a quebra de "FASE 0X" e encolhe o nome. */
+@media (max-width: 767px) {
+  #process-trilha { padding: 0 6vw 2.25rem !important; }
+  #process-trilha > div:last-child { gap: 0.9rem !important; }
+  #process-trilha .fase-num { font-size: 0.6rem !important; letter-spacing: 0.12em !important; white-space: nowrap; }
+  #process-trilha .fase-nome { font-size: 0.72rem !important; line-height: 1.25; }
+  #process-trilha .fase-ponto { width: 7px !important; height: 7px !important; }
+  #process-trilha .fase-marco { gap: 0.35rem !important; }
+}
+</style>
+</head>
+<body style="font-family: 'Inter', sans-serif; margin: 0; padding: 0; background: #012418; color: #FAF5EE;">
+<!-- three-canvas -->
+<canvas id="three-canvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;"></canvas>
+<!-- vignette-overlay -->
+<div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; background: radial-gradient(ellipse at center, transparent 50%, rgba(1,36,24,0.6) 100%);"></div>
+<!-- scroll-container -->
+<div id="scroll-container" style="position: relative; z-index: 2;">
+<!-- nav -->
+<nav style="position: fixed; top: 0; left: 0; right: 0; z-index: 50; backdrop-filter: blur(20px); background: rgba(1,36,24,0.4); border-bottom: 1px solid rgba(255,255,255,0.06);">
+<div class="max-w-7xl mx-auto flex items-center justify-between" style="padding: 1.25rem 2rem;">
+<a href="index.html" style="display:flex;align-items:center;gap:0.7rem;text-decoration:none;color:inherit"><svg viewBox="227 224 790 790" aria-hidden="true" style="width:2.15rem;height:2.15rem;display:block;flex:0 0 auto"><defs>
+<linearGradient id="ns2_gFita" x1="0.1" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#FFFDFA"/><stop offset="1" stop-color="#F5EDE0"/></linearGradient>
+<linearGradient id="ns_gLamina" x1="0.05" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#FD9044"/><stop offset="1" stop-color="#F3550C"/></linearGradient>
+</defs><g id="ns">
+<path d="M880.5,270.1 Q890.0,267.0 900.0,267.8 L906.3,268.4 Q914.0,269.0 921.1,271.9 L925.7,273.8 Q931.0,276.0 935.6,279.4 L937.4,280.6 Q942.0,284.0 945.9,288.2 L948.4,291.0 Q953.0,296.0 956.2,302.0 L958.2,305.9 Q962.0,313.0 963.1,321.0 L965.0,334.2 Q966.0,341.0 964.7,347.7 L964.2,350.7 Q963.0,357.0 960.5,362.9 L959.5,365.1 Q957.0,371.0 952.9,375.9 L946.0,384.0 Q940.0,391.0 932.0,395.6 L929.0,397.4 Q921.0,402.0 911.9,403.8 L899.8,406.1 Q890.0,408.0 889.8,418.0 L885.0,609.3 Q885.0,611.0 883.3,611.0 L881.0,611.0 L874.6,610.4 Q870.0,610.0 870.1,605.4 L875.0,435.0 L874.3,412.4 Q874.0,403.0 865.6,398.8 L861.4,396.7 Q854.0,393.0 848.1,387.1 L845.9,384.9 Q840.0,379.0 832.9,383.3 L711.6,457.6 Q706.0,461.0 701.8,456.0 L700.2,454.0 Q696.0,449.0 701.6,445.6 L829.5,367.9 Q831.0,367.0 831.4,365.3 L831.6,364.7 Q832.0,363.0 831.5,361.3 L829.1,353.7 Q827.0,347.0 827.0,340.0 L827.0,335.4 Q827.0,327.0 829.9,319.1 L833.5,309.4 Q837.0,300.0 843.6,292.5 L850.0,285.4 Q853.0,282.0 856.8,279.5 L858.2,278.5 Q862.0,276.0 866.3,274.6Z" fill="#FC5D0B"/>
+<path d="M856.0,614.1 Q864.0,612.0 872.2,612.6 L881.0,613.3 Q891.0,614.0 899.9,618.6 L905.1,621.4 Q914.0,626.0 920.5,633.6 L925.5,639.4 Q932.0,647.0 935.5,656.3 L939.5,666.7 Q943.0,676.0 942.9,686.0 L942.1,844.5 Q942.0,854.0 939.9,863.2 L939.0,867.4 Q937.0,876.0 933.2,884.0 L929.9,891.0 Q928.0,895.0 925.1,898.4 L923.6,900.0 Q921.0,903.0 917.2,904.3 L915.8,904.7 Q912.0,906.0 908.1,905.3 L905.6,904.8 Q901.0,904.0 897.0,901.5 L880.0,891.0 L811.0,829.0 L790.9,813.2 Q783.0,807.0 783.1,797.0 L783.9,709.0 Q784.0,699.0 786.2,689.3 L787.8,682.7 Q790.0,673.0 794.9,664.3 L798.2,658.5 Q803.0,650.0 809.7,642.9 L812.3,640.1 Q819.0,633.0 827.4,627.9 L838.0,621.3 Q845.0,617.0 853.0,614.9Z" fill="#FAF5EE"/>
+<path d="M497.4,640.5 Q497.0,635.0 502.5,635.8 L504.6,636.2 Q510.0,637.0 514.6,639.9 L521.0,644.0 L523.0,643.0 L524.7,644.7 Q526.0,646.0 527.7,646.4 L531.2,647.2 Q535.0,648.0 538.5,649.7 L652.0,704.6 Q661.0,709.0 668.7,715.3 L755.0,786.0 L879.0,893.0 L883.6,896.5 Q887.0,899.0 890.9,900.6 L900.6,904.7 Q906.0,907.0 911.9,906.6 L914.1,906.4 Q920.0,906.0 915.5,909.8 L904.7,918.6 Q897.0,925.0 888.3,929.9 L845.0,954.0 L824.2,963.0 Q815.0,967.0 805.1,968.6 L793.2,970.5 Q784.0,972.0 774.8,971.2 L770.3,970.8 Q762.0,970.0 754.0,967.5 L743.0,964.0 L726.0,955.0 L708.0,941.0 L538.0,766.2 Q531.0,759.0 522.2,763.8 L392.3,834.6 Q386.0,838.0 386.4,845.1 L386.6,847.9 Q387.0,855.0 385.3,861.9 L384.0,867.1 Q382.0,875.0 377.4,881.7 L374.0,886.6 Q371.0,891.0 366.8,894.4 L365.2,895.6 Q361.0,899.0 355.9,900.8 L345.2,904.5 Q338.0,907.0 330.4,906.6 L326.8,906.4 Q320.0,906.0 313.7,903.5 L311.3,902.5 Q305.0,900.0 299.9,895.5 L293.4,889.8 Q289.0,886.0 286.1,881.0 L284.9,879.0 Q282.0,874.0 280.6,868.3 L279.7,864.7 Q278.0,858.0 278.7,851.1 L279.2,845.4 Q280.0,837.0 283.8,829.4 L286.3,824.3 Q289.0,819.0 293.2,814.8 L294.8,813.2 Q299.0,809.0 304.2,806.1 L307.1,804.4 Q313.0,801.0 319.6,799.5 L323.4,798.7 Q331.0,797.0 331.0,789.3 L331.0,768.3 Q331.0,760.0 336.9,754.1 L339.1,751.9 Q345.0,746.0 345.0,754.3 L345.0,788.0 Q345.0,798.0 353.8,802.8 L360.2,806.3 Q367.0,810.0 372.0,815.9 L374.0,818.1 Q379.0,824.0 385.8,820.3 L510.2,751.8 Q519.0,747.0 513.7,738.5 L505.8,725.8 Q501.0,718.0 498.5,709.2 L497.5,705.8 Q495.0,697.0 494.4,687.8 L493.0,668.0 L493.9,651.7 Q494.0,650.0 495.7,649.6 L496.3,649.4 Q498.0,649.0 497.9,647.3Z" fill="url(#ns_gLamina)"/>
+<path d="M502.1,310.4 Q510.0,309.0 518.0,309.4 L521.2,309.6 Q529.0,310.0 536.6,312.1 L539.4,312.9 Q547.0,315.0 554.0,318.5 L565.0,324.0 L581.0,336.0 L706.0,462.0 L789.0,549.8 Q793.0,554.0 795.9,559.0 L797.1,561.0 Q800.0,566.0 799.6,571.8 L799.4,575.3 Q799.0,582.0 794.3,586.8 L702.4,681.6 Q700.0,684.0 696.6,684.4 L695.4,684.6 Q692.0,685.0 689.6,682.6 L499.0,486.0 L489.8,476.8 Q488.0,475.0 485.5,475.0 L484.5,475.0 Q482.0,475.0 480.6,477.1 L479.7,478.5 Q478.0,481.0 478.0,484.0 L478.0,585.0 Q478.0,595.0 471.3,602.4 L338.7,750.6 Q332.0,758.0 332.1,748.0 L335.0,481.0 L335.7,453.9 Q336.0,444.0 338.1,434.3 L338.9,430.7 Q341.0,421.0 345.8,412.4 L351.8,401.7 Q355.0,396.0 359.6,391.4 L361.4,389.6 Q366.0,385.0 371.4,381.3 L388.0,370.0 L459.0,325.0 L478.0,316.9 Q487.0,313.0 496.7,311.3Z" fill="url(#ns_gFita)"/>
+</g></svg><span class="tracking-tighter" style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; letter-spacing: -0.05em; font-size: 1.25rem;">NATA SUPPLY</span></a>
+<div class="hidden md:flex items-center gap-8"><a class="text-xs" href="index.html" onmouseout="this.style.color='#FAF5EE'" onmouseover="this.style.color='#FAF5EE'" style="color: #FAF5EE; transition: color 0.3s; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500;">Início</a><a class="text-xs" href="index.html#process" onmouseout="this.style.color='rgba(250,245,238,0.70)'" onmouseover="this.style.color='#FAF5EE'" style="color: rgba(250,245,238,0.70); transition: color 0.3s; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500;">Como Funciona</a><a class="text-xs" href="index.html#gallery" onmouseout="this.style.color='rgba(250,245,238,0.70)'" onmouseover="this.style.color='#FAF5EE'" style="color: rgba(250,245,238,0.70); transition: color 0.3s; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500;">Categorias</a><a class="text-xs" href="planos.html" onmouseout="this.style.color='rgba(250,245,238,0.70)'" onmouseover="this.style.color='#FAF5EE'" style="color: rgba(250,245,238,0.70); transition: color 0.3s; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500;">Planos</a><a class="text-xs" href="parceiro.html" onmouseout="this.style.color='rgba(250,245,238,0.70)'" onmouseover="this.style.color='#FAF5EE'" style="color: rgba(250,245,238,0.70); transition: color 0.3s; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 500;">Seja Parceiro</a></div>
+<a class="hidden sm:block" href="cotacao.html" onmouseout="this.style.background='#FC5D0B'" onmouseover="this.style.background='#FF8648'" style="background: #FC5D0B; color: #012418; padding: 0.5rem 1.25rem; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; transition: all 0.3s; text-decoration: none;">Solicitar Cotação</a>
+</div>
+</nav>
+<!-- hero -->
+<section id="hero" style="height: 100vh; display: flex; align-items: center; justify-content: center; position: relative;">
+<div class="text-center" style="max-width: 900px; padding: 0 2rem;">
+<div id="hero-badge" style="display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.375rem 1rem; border: 1px solid rgba(252,93,11,0.3); margin-bottom: 2rem; opacity: 0; transform: translateY(20px);">
+<div style="width: 6px; height: 6px; background: #FC5D0B; border-radius: 50; animation: pulse 2s infinite;"></div>
+<span class="text-xs" style="color: rgba(250,245,238,0.85); letter-spacing: 0.15em; text-transform: uppercase; font-weight: 500;">Atendendo Estabelecimentos Agora</span>
+</div>
+<h1 class="text-5xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tight" id="hero-title" style="font-family: 'Space Grotesk', sans-serif; font-weight: 300; line-height: 0.95; letter-spacing: -0.04em; opacity: 0; transform: translateY(40px);">
+Conectando<br/>
+<span style="font-weight: 600;">Seu</span>
+<span style="color: #FC5D0B; font-weight: 600;">Abastecimento</span>
+</h1>
+<p class="text-sm sm:text-base" id="hero-sub" style="color: rgba(250,245,238,0.65); max-width: 480px; margin: 2rem auto 0; line-height: 1.7; font-weight: 300; opacity: 0; transform: translateY(30px);">
+Alimentos, bebidas e insumos para o seu estabelecimento. Um pedido, uma entrega.
+</p>
+</div>
+<div style="position: absolute; bottom: 3rem; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.75rem;">
+<div style="width: 1px; height: 48px; background: linear-gradient(to bottom, transparent, rgba(252,93,11,0.5), transparent); animation: scrollPulse 2s infinite;"></div>
+</div>
+</section>
+<!-- process -->
+<section id="process" style="min-height: 300vh; position: relative;">
+<div style="position: sticky; top: 0; height: 100vh; display: flex; align-items: center; overflow: hidden;">
+<div id="process-inner" style="display: flex; gap: 4rem; padding: 0 10vw; will-change: transform;">
+<div style="min-width: 40vw; display: flex; flex-direction: column; justify-content: center; flex-shrink: 0;">
+<span class="text-xs" style="color: #FC5D0B; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600; margin-bottom: 1.5rem;">Nosso Processo</span>
+<h2 class="text-4xl sm:text-5xl md:text-6xl tracking-tight" style="font-family: 'Space Grotesk', sans-serif; font-weight: 300; letter-spacing: -0.03em; line-height: 1.1;">
+Da <span style="font-weight: 600;">lista</span><br/>à <span style="font-weight: 600; color: #FC5D0B;">entrega</span>
+</h2>
+</div>
+<div class="process-card" style="min-width: 340px; max-width: 340px; flex-shrink: 0; background: rgba(255,255,255,0.03); backdrop-filter: blur(40px); border: 1px solid rgba(255,255,255,0.06); padding: 2.5rem; display: flex; flex-direction: column; justify-content: space-between;">
+<div>
+<div style="width: 48px; height: 48px; border: 1px solid rgba(252,93,11,0.3); display: flex; align-items: center; justify-content: center; margin-bottom: 2rem;">
+<iconify-icon icon="solar:compass-linear" style="color: #FC5D0B;" width="22"></iconify-icon>
+</div>
+<div class="text-xs" style="color: rgba(250,245,238,0.58); letter-spacing: 0.15em; text-transform: uppercase; font-weight: 500; margin-bottom: 1rem;">Fase 01</div>
+<h3 class="text-xl tracking-tight" style="font-family: 'Space Grotesk', sans-serif; font-weight: 500; letter-spacing: -0.02em; margin-bottom: 1rem;">Levantamento</h3>
+<p class="text-xs" style="color: rgba(250,245,238,0.62); line-height: 1.8; font-weight: 300;">Você envia sua lista de produtos e mapeamos exatamente o que o seu negócio precisa.</p>
+</div>
+</div>
+<div class="process-card" style="min-width: 340px; max-width: 340px; flex-shrink: 0; background: rgba(255,255,255,0.03); backdrop-filter: blur(40px); border: 1px solid rgba(255,255,255,0.06); padding: 2.5rem; display: flex; flex-direction: column; justify-content: space-between;">
+<div>
+<div style="width: 48px; height: 48px; border: 1px solid rgba(252,93,11,0.3); display: flex; align-items: center; justify-content: center; margin-bottom: 2rem;">
+<iconify-icon icon="solar:ruler-angular-linear" style="color: #FC5D0B;" width="22"></iconify-icon>
+</div>
+<div class="text-xs" style="color: rgba(250,245,238,0.58); letter-spacing: 0.15em; text-transform: uppercase; font-weight: 500; margin-bottom: 1rem;">Fase 02</div>
+<h3 class="text-xl tracking-tight" style="font-family: 'Space Grotesk', sans-serif; font-weight: 500; letter-spacing: -0.02em; margin-bottom: 1rem;">Cotação</h3>
+<p class="text-xs" style="color: rgba(250,245,238,0.62); line-height: 1.8; font-weight: 300;">Você recebe itens, quantidades e valor fechados. Nada segue sem a sua confirmação.</p>
+</div>
+</div>
+<div class="process-card" style="min-width: 340px; max-width: 340px; flex-shrink: 0; background: rgba(255,255,255,0.03); backdrop-filter: blur(40px); border: 1px solid rgba(255,255,255,0.06); padding: 2.5rem; display: flex; flex-direction: column; justify-content: space-between;">
+<div>
+<div style="width: 48px; height: 48px; border: 1px solid rgba(252,93,11,0.3); display: flex; align-items: center; justify-content: center; margin-bottom: 2rem;">
+<iconify-icon icon="solar:code-square-linear" style="color: #FC5D0B;" width="22"></iconify-icon>
+</div>
+<div class="text-xs" style="color: rgba(250,245,238,0.58); letter-spacing: 0.15em; text-transform: uppercase; font-weight: 500; margin-bottom: 1rem;">Fase 03</div>
+<h3 class="text-xl tracking-tight" style="font-family: 'Space Grotesk', sans-serif; font-weight: 500; letter-spacing: -0.02em; margin-bottom: 1rem;">Entrega</h3>
+<p class="text-xs" style="color: rgba(250,245,238,0.62); line-height: 1.8; font-weight: 300;">Montamos a melhor proposta e coordenamos o pedido até chegar no seu estabelecimento.</p>
+</div>
+</div>
+</div>
+
+<!-- trilha do processo: ocupa a base da faixa e mostra em que fase o scroll esta -->
+<div id="process-trilha" aria-hidden="true" style="position:absolute; left:0; right:0; bottom:0;
+     padding: 0 10vw 3.5rem; pointer-events:none;">
+  <div style="height:1px; background:rgba(250,245,238,0.12); position:relative; margin-bottom:1.6rem;">
+    <div id="process-progresso" style="position:absolute; inset:0 auto 0 0; width:0%;
+         background:linear-gradient(to right, #FC5D0B, #FF8648); transition: width .18s linear;"></div>
+  </div>
+  <div style="display:flex; gap:3rem;"><div class="fase-marco" data-fase="0" style="flex:1; display:flex; flex-direction:column; gap:0.55rem;"><div style="display:flex; align-items:center; gap:0.6rem;"><span class="fase-ponto" style="width:9px; height:9px; border-radius:50%; background:rgba(250,245,238,0.28); transition: background .45s ease, box-shadow .45s ease; flex:0 0 auto;"></span><span class="fase-num text-xs" style="color:rgba(250,245,238,0.55); letter-spacing:0.18em; font-weight:600; transition: color .45s ease;">FASE 01</span></div><span class="fase-nome text-sm" style="color:rgba(250,245,238,0.55); font-weight:500; transition: color .45s ease;">Levantamento</span></div><div class="fase-marco" data-fase="1" style="flex:1; display:flex; flex-direction:column; gap:0.55rem;"><div style="display:flex; align-items:center; gap:0.6rem;"><span class="fase-ponto" style="width:9px; height:9px; border-radius:50%; background:rgba(250,245,238,0.28); transition: background .45s ease, box-shadow .45s ease; flex:0 0 auto;"></span><span class="fase-num text-xs" style="color:rgba(250,245,238,0.55); letter-spacing:0.18em; font-weight:600; transition: color .45s ease;">FASE 02</span></div><span class="fase-nome text-sm" style="color:rgba(250,245,238,0.55); font-weight:500; transition: color .45s ease;">Cotação</span></div><div class="fase-marco" data-fase="2" style="flex:1; display:flex; flex-direction:column; gap:0.55rem;"><div style="display:flex; align-items:center; gap:0.6rem;"><span class="fase-ponto" style="width:9px; height:9px; border-radius:50%; background:rgba(250,245,238,0.28); transition: background .45s ease, box-shadow .45s ease; flex:0 0 auto;"></span><span class="fase-num text-xs" style="color:rgba(250,245,238,0.55); letter-spacing:0.18em; font-weight:600; transition: color .45s ease;">FASE 03</span></div><span class="fase-nome text-sm" style="color:rgba(250,245,238,0.55); font-weight:500; transition: color .45s ease;">Entrega</span></div></div>
+</div>
+</div>
+</section>
+<!-- gallery -->
+<section id="gallery" style="min-height: 100vh; padding: 6rem 2rem;">
+<div class="max-w-7xl mx-auto">
+<div class="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
+<div>
+<span class="text-xs" style="color: #FC5D0B; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600; display: block; margin-bottom: 1rem;">Categorias Atendidas</span>
+<h2 class="text-4xl sm:text-5xl tracking-tight" style="font-family: 'Space Grotesk', sans-serif; font-weight: 300; letter-spacing: -0.03em; line-height: 1.1;">
+O Que <span style="font-weight: 600; color: #FC5D0B;">Fornecemos</span>
+</h2>
+</div>
+<div class="text-xs sm:text-sm max-w-sm" style="color: rgba(250,245,238,0.70); font-weight: 300; line-height: 1.6;">
+As categorias de alimentos, bebidas e insumos que atendemos para o seu negócio.
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 sm:gap-6 auto-rows-[300px]" id="gallery-grid">
+<div class="gallery-item group lg:col-span-4 md:col-span-2 relative overflow-hidden bg-white/[0.02] border border-white/[0.06] hover:border-[#FC5D0B]/30 transition-all duration-500">
+<img src="assets/img/mercearia.jpg" alt="Corredor de mercearia abastecido com alimentos embalados" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
+<div class="absolute inset-0 bg-gradient-to-t from-[#012418] via-[#012418]/40 to-[#012418]/10"></div>
+<div class="absolute inset-0 bg-gradient-to-br from-[#FC5D0B]/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+<div class="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-[#012418] to-transparent">
+<div class="flex justify-between items-end">
+<div>
+<h3 class="font-['Space_Grotesk'] text-2xl font-medium tracking-tight mb-1">Alimentos &amp; Mercearia</h3>
+<p class="text-xs text-white/60 uppercase tracking-widest font-medium">Categoria de Fornecimento</p>
+</div>
+<div class="w-10 h-10 rounded-full border border-white/10 flex items-center justify-center group-hover:bg-[#FC5D0B] group-hover:border-[#FC5D0B] group-hover:text-black transition-all duration-300">
+<iconify-icon icon="solar:arrow-right-up-linear" width="20"></iconify-icon>
+</div>
+</div>
+</div>
+</div>
+<div class="gallery-item group lg:col-span-2 md:col-span-1 relative overflow-hidden bg-white/[0.02] border border-white/[0.06] hover:border-[#FC5D0B]/30 transition-all duration-500">
+<img src="assets/img/bebidas.jpg" alt="Engradados de bebidas empilhados em depósito" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
+<div class="absolute inset-0 bg-gradient-to-t from-[#012418] via-[#012418]/40 to-[#012418]/10"></div>
+<div class="absolute inset-0 bg-gradient-to-br from-[#FC5D0B]/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+<div class="absolute bottom-0 left-0 right-0 p-6">
+<h3 class="font-['Space_Grotesk'] text-xl font-medium tracking-tight mb-1">Bebidas</h3>
+<p class="text-xs text-white/60 uppercase tracking-widest font-medium">Categoria de Fornecimento</p>
+</div>
+</div>
+<div class="gallery-item group lg:col-span-2 md:col-span-1 relative overflow-hidden bg-white/[0.02] border border-white/[0.06] hover:border-[#FC5D0B]/30 transition-all duration-500">
+<img src="assets/img/cereais.jpg" alt="Arroz a granel em saco aberto com concha" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
+<div class="absolute inset-0 bg-gradient-to-t from-[#012418] via-[#012418]/40 to-[#012418]/10"></div>
+<div class="absolute inset-0 bg-gradient-to-br from-[#FC5D0B]/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+<div class="absolute bottom-0 left-0 right-0 p-6">
+<h3 class="font-['Space_Grotesk'] text-xl font-medium tracking-tight mb-1">Cereais &amp; Farinhas</h3>
+<p class="text-xs text-white/60 uppercase tracking-widest font-medium">Categoria de Fornecimento</p>
+</div>
+</div>
+<div class="gallery-item group lg:col-span-2 md:col-span-1 relative overflow-hidden bg-white/[0.02] border border-white/[0.06] hover:border-[#FC5D0B]/30 transition-all duration-500">
+<img src="assets/img/oleos.jpg" alt="Galheteiro de azeite e potes de mantimento sobre bancada" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
+<div class="absolute inset-0 bg-gradient-to-t from-[#012418] via-[#012418]/40 to-[#012418]/10"></div>
+<div class="absolute inset-0 bg-gradient-to-br from-[#FC5D0B]/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+<div class="absolute bottom-0 left-0 right-0 p-6">
+<h3 class="font-['Space_Grotesk'] text-xl font-medium tracking-tight mb-1">Óleos &amp; Gorduras</h3>
+<p class="text-xs text-white/60 uppercase tracking-widest font-medium">Categoria de Fornecimento</p>
+</div>
+</div>
+<div class="gallery-item group lg:col-span-2 md:col-span-1 relative overflow-hidden bg-white/[0.02] border border-white/[0.06] hover:border-[#FC5D0B]/30 transition-all duration-500">
+<img src="assets/img/racao.jpg" alt="Tigela metálica cheia de ração" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out">
+<div class="absolute inset-0 bg-gradient-to-t from-[#012418] via-[#012418]/40 to-[#012418]/10"></div>
+<div class="absolute inset-0 bg-gradient-to-br from-[#FC5D0B]/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+<div class="absolute bottom-0 left-0 right-0 p-6">
+<h3 class="font-['Space_Grotesk'] text-xl font-medium tracking-tight mb-1">Ração Animal</h3>
+<p class="text-xs text-white/60 uppercase tracking-widest font-medium">Categoria de Fornecimento</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- testimonials -->
+<section id="testimonials" style="padding: 6rem 2rem; border-top: 1px solid rgba(255,255,255,0.04);">
+<div class="max-w-7xl mx-auto">
+<div class="text-center mb-16">
+<span class="text-xs" style="color: #FC5D0B; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600;">Como atendemos</span>
+<h2 class="text-3xl sm:text-4xl mt-4 font-['Space_Grotesk'] tracking-tight">Feito para a <span class="font-semibold text-white">sua rotina</span></h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="p-8 bg-gradient-to-b from-white/[0.03] to-transparent border border-white/[0.06] hover:border-white/10 transition-colors duration-300">
+<div class="mb-6 text-[#FC5D0B]"><iconify-icon icon="solar:check-circle-bold" width="20"></iconify-icon></div>
+<p class="text-sm leading-relaxed text-white/70 mb-8 font-light">
+Alimentos, bebidas, cereais, óleos e ração cabem no mesmo pedido. Você não fecha uma compra para cada categoria.
+</p>
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center text-xs font-bold font-['Space_Grotesk']">01</div>
+<div>
+<div class="text-sm font-medium text-white">Um pedido só</div>
+<div class="text-xs text-white/60">Todas as categorias juntas</div>
+</div>
+</div>
+</div>
+<div class="p-8 bg-gradient-to-b from-white/[0.03] to-transparent border border-white/[0.06] hover:border-white/10 transition-colors duration-300">
+<div class="mb-6 text-[#FC5D0B]"><iconify-icon icon="solar:check-circle-bold" width="20"></iconify-icon></div>
+<p class="text-sm leading-relaxed text-white/70 mb-8 font-light">
+A lista chega do jeito que você já anota: mensagem, foto do caderno ou planilha. Não tem sistema para aprender.
+</p>
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center text-xs font-bold font-['Space_Grotesk']">02</div>
+<div>
+<div class="text-sm font-medium text-white">Do seu jeito</div>
+<div class="text-xs text-white/60">Sem sistema para aprender</div>
+</div>
+</div>
+</div>
+<div class="p-8 bg-gradient-to-b from-white/[0.03] to-transparent border border-white/[0.06] hover:border-white/10 transition-colors duration-300">
+<div class="mb-6 text-[#FC5D0B]"><iconify-icon icon="solar:check-circle-bold" width="20"></iconify-icon></div>
+<p class="text-sm leading-relaxed text-white/70 mb-8 font-light">
+A entrega é combinada com o horário do seu salão, e o mesmo contato acompanha o pedido do começo ao fim.
+</p>
+<div class="flex items-center gap-4">
+<div class="w-10 h-10 bg-white/10 rounded-full flex items-center justify-center text-xs font-bold font-['Space_Grotesk']">03</div>
+<div>
+<div class="text-sm font-medium text-white">Do pedido à porta</div>
+<div class="text-xs text-white/60">Entrega no seu horário</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- fechamento -->
+<section id="fechar" style="padding: 7rem 2rem; border-top: 1px solid rgba(255,255,255,0.06); position: relative;">
+<div class="max-w-7xl mx-auto text-center">
+<span class="text-xs" style="color: #FC5D0B; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600;">Comece agora</span>
+<h2 class="text-4xl sm:text-5xl lg:text-6xl mt-5 font-['Space_Grotesk'] tracking-tighter" style="line-height: 1.05; font-weight: 300;">
+Manda a sua lista.<br><span style="font-weight: 600; color: #FF8648;">A gente resolve o resto.</span>
+</h2>
+<p class="mt-6 text-base sm:text-lg mx-auto" style="color: rgba(250,245,238,0.70); font-weight: 300; line-height: 1.7; max-width: 52ch;">
+Alimentos, bebidas e insumos para bar, restaurante, mercado e padaria — num pedido só, com entrega combinada com a sua rotina.
+</p>
+<div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+<a href="cotacao.html" onmouseout="this.style.background='#FC5D0B'" onmouseover="this.style.background='#FF8648'"
+   style="background: #FC5D0B; color: #012418; padding: 1rem 2.25rem; font-size: 0.8rem; font-weight: 700;
+   letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; transition: background 0.3s;
+   display: inline-flex; align-items: center; gap: 0.5rem;">Solicitar cotação
+<iconify-icon icon="solar:arrow-right-linear" width="16"></iconify-icon></a>
+<a href="parceiro.html" onmouseout="this.style.borderColor='rgba(255,255,255,0.2)'" onmouseover="this.style.borderColor='#FC5D0B'"
+   style="border: 1px solid rgba(255,255,255,0.2); color: #FAF5EE; padding: 1rem 2.25rem; font-size: 0.8rem;
+   font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; transition: border-color 0.3s;">
+Seja parceiro Nata</a>
+</div>
+</div>
+</section>
+
+<footer style="padding: 4rem 2rem 2rem; border-top: 1px solid rgba(255,255,255,0.06);">
+<div class="max-w-7xl mx-auto">
+<div class="grid grid-cols-2 md:grid-cols-5 gap-8 md:gap-6" style="margin-bottom: 3rem;">
+<div class="col-span-2 md:col-span-1">
+<div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:1.1rem;"><svg viewBox="227 224 790 790" aria-hidden="true" style="width:1.6rem;height:1.6rem;display:block;flex:0 0 auto"><defs>
+<linearGradient id="ns_gFita" x1="0.1" y1="0" x2="0.5" y2="1"><stop offset="0" stop-color="#FFFDFA"/><stop offset="1" stop-color="#F5EDE0"/></linearGradient>
+<linearGradient id="ns_gLamina" x1="0.05" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#FD9044"/><stop offset="1" stop-color="#F3550C"/></linearGradient>
+</defs><g id="ns">
+<path d="M880.5,270.1 Q890.0,267.0 900.0,267.8 L906.3,268.4 Q914.0,269.0 921.1,271.9 L925.7,273.8 Q931.0,276.0 935.6,279.4 L937.4,280.6 Q942.0,284.0 945.9,288.2 L948.4,291.0 Q953.0,296.0 956.2,302.0 L958.2,305.9 Q962.0,313.0 963.1,321.0 L965.0,334.2 Q966.0,341.0 964.7,347.7 L964.2,350.7 Q963.0,357.0 960.5,362.9 L959.5,365.1 Q957.0,371.0 952.9,375.9 L946.0,384.0 Q940.0,391.0 932.0,395.6 L929.0,397.4 Q921.0,402.0 911.9,403.8 L899.8,406.1 Q890.0,408.0 889.8,418.0 L885.0,609.3 Q885.0,611.0 883.3,611.0 L881.0,611.0 L874.6,610.4 Q870.0,610.0 870.1,605.4 L875.0,435.0 L874.3,412.4 Q874.0,403.0 865.6,398.8 L861.4,396.7 Q854.0,393.0 848.1,387.1 L845.9,384.9 Q840.0,379.0 832.9,383.3 L711.6,457.6 Q706.0,461.0 701.8,456.0 L700.2,454.0 Q696.0,449.0 701.6,445.6 L829.5,367.9 Q831.0,367.0 831.4,365.3 L831.6,364.7 Q832.0,363.0 831.5,361.3 L829.1,353.7 Q827.0,347.0 827.0,340.0 L827.0,335.4 Q827.0,327.0 829.9,319.1 L833.5,309.4 Q837.0,300.0 843.6,292.5 L850.0,285.4 Q853.0,282.0 856.8,279.5 L858.2,278.5 Q862.0,276.0 866.3,274.6Z" fill="#FC5D0B"/>
+<path d="M856.0,614.1 Q864.0,612.0 872.2,612.6 L881.0,613.3 Q891.0,614.0 899.9,618.6 L905.1,621.4 Q914.0,626.0 920.5,633.6 L925.5,639.4 Q932.0,647.0 935.5,656.3 L939.5,666.7 Q943.0,676.0 942.9,686.0 L942.1,844.5 Q942.0,854.0 939.9,863.2 L939.0,867.4 Q937.0,876.0 933.2,884.0 L929.9,891.0 Q928.0,895.0 925.1,898.4 L923.6,900.0 Q921.0,903.0 917.2,904.3 L915.8,904.7 Q912.0,906.0 908.1,905.3 L905.6,904.8 Q901.0,904.0 897.0,901.5 L880.0,891.0 L811.0,829.0 L790.9,813.2 Q783.0,807.0 783.1,797.0 L783.9,709.0 Q784.0,699.0 786.2,689.3 L787.8,682.7 Q790.0,673.0 794.9,664.3 L798.2,658.5 Q803.0,650.0 809.7,642.9 L812.3,640.1 Q819.0,633.0 827.4,627.9 L838.0,621.3 Q845.0,617.0 853.0,614.9Z" fill="#FAF5EE"/>
+<path d="M497.4,640.5 Q497.0,635.0 502.5,635.8 L504.6,636.2 Q510.0,637.0 514.6,639.9 L521.0,644.0 L523.0,643.0 L524.7,644.7 Q526.0,646.0 527.7,646.4 L531.2,647.2 Q535.0,648.0 538.5,649.7 L652.0,704.6 Q661.0,709.0 668.7,715.3 L755.0,786.0 L879.0,893.0 L883.6,896.5 Q887.0,899.0 890.9,900.6 L900.6,904.7 Q906.0,907.0 911.9,906.6 L914.1,906.4 Q920.0,906.0 915.5,909.8 L904.7,918.6 Q897.0,925.0 888.3,929.9 L845.0,954.0 L824.2,963.0 Q815.0,967.0 805.1,968.6 L793.2,970.5 Q784.0,972.0 774.8,971.2 L770.3,970.8 Q762.0,970.0 754.0,967.5 L743.0,964.0 L726.0,955.0 L708.0,941.0 L538.0,766.2 Q531.0,759.0 522.2,763.8 L392.3,834.6 Q386.0,838.0 386.4,845.1 L386.6,847.9 Q387.0,855.0 385.3,861.9 L384.0,867.1 Q382.0,875.0 377.4,881.7 L374.0,886.6 Q371.0,891.0 366.8,894.4 L365.2,895.6 Q361.0,899.0 355.9,900.8 L345.2,904.5 Q338.0,907.0 330.4,906.6 L326.8,906.4 Q320.0,906.0 313.7,903.5 L311.3,902.5 Q305.0,900.0 299.9,895.5 L293.4,889.8 Q289.0,886.0 286.1,881.0 L284.9,879.0 Q282.0,874.0 280.6,868.3 L279.7,864.7 Q278.0,858.0 278.7,851.1 L279.2,845.4 Q280.0,837.0 283.8,829.4 L286.3,824.3 Q289.0,819.0 293.2,814.8 L294.8,813.2 Q299.0,809.0 304.2,806.1 L307.1,804.4 Q313.0,801.0 319.6,799.5 L323.4,798.7 Q331.0,797.0 331.0,789.3 L331.0,768.3 Q331.0,760.0 336.9,754.1 L339.1,751.9 Q345.0,746.0 345.0,754.3 L345.0,788.0 Q345.0,798.0 353.8,802.8 L360.2,806.3 Q367.0,810.0 372.0,815.9 L374.0,818.1 Q379.0,824.0 385.8,820.3 L510.2,751.8 Q519.0,747.0 513.7,738.5 L505.8,725.8 Q501.0,718.0 498.5,709.2 L497.5,705.8 Q495.0,697.0 494.4,687.8 L493.0,668.0 L493.9,651.7 Q494.0,650.0 495.7,649.6 L496.3,649.4 Q498.0,649.0 497.9,647.3Z" fill="url(#ns_gLamina)"/>
+<path d="M502.1,310.4 Q510.0,309.0 518.0,309.4 L521.2,309.6 Q529.0,310.0 536.6,312.1 L539.4,312.9 Q547.0,315.0 554.0,318.5 L565.0,324.0 L581.0,336.0 L706.0,462.0 L789.0,549.8 Q793.0,554.0 795.9,559.0 L797.1,561.0 Q800.0,566.0 799.6,571.8 L799.4,575.3 Q799.0,582.0 794.3,586.8 L702.4,681.6 Q700.0,684.0 696.6,684.4 L695.4,684.6 Q692.0,685.0 689.6,682.6 L499.0,486.0 L489.8,476.8 Q488.0,475.0 485.5,475.0 L484.5,475.0 Q482.0,475.0 480.6,477.1 L479.7,478.5 Q478.0,481.0 478.0,484.0 L478.0,585.0 Q478.0,595.0 471.3,602.4 L338.7,750.6 Q332.0,758.0 332.1,748.0 L335.0,481.0 L335.7,453.9 Q336.0,444.0 338.1,434.3 L338.9,430.7 Q341.0,421.0 345.8,412.4 L351.8,401.7 Q355.0,396.0 359.6,391.4 L361.4,389.6 Q366.0,385.0 371.4,381.3 L388.0,370.0 L459.0,325.0 L478.0,316.9 Q487.0,313.0 496.7,311.3Z" fill="url(#ns_gFita)"/>
+</g></svg><span class="text-sm tracking-tighter" style="font-family: 'Space Grotesk', sans-serif; font-weight: 600; letter-spacing: -0.05em;">NATA SUPPLY</span></div>
+<p class="text-sm" style="color: rgba(250,245,238,0.70); font-weight: 300; line-height: 1.6;">Abastecimento para bar, restaurante, mercado e padaria — num pedido só.</p>
+</div>
+<div><div class="text-xs" style="color:#FC5D0B; letter-spacing:0.18em; text-transform:uppercase; font-weight:600; margin-bottom:1.1rem;">Contato</div><ul class="text-sm" style="list-style:none; margin:0; padding:0; color:rgba(250,245,238,0.70); font-weight:300; line-height:1.6;"><li style="margin-bottom:0.55rem;"><a href="https://wa.me/5521920155270" target="_blank" rel="noopener" style="color: rgba(250,245,238,0.70); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='#FAF5EE'" onmouseout="this.style.color='rgba(250,245,238,0.70)'">WhatsApp (21) 92015-5270</a></li><li style="margin-bottom:0.55rem;"><a href="mailto:contato@natasupply.com.br" style="color: rgba(250,245,238,0.70); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='#FAF5EE'" onmouseout="this.style.color='rgba(250,245,238,0.70)'">contato@natasupply.com.br</a></li><li style="margin-bottom:0.55rem;">Resende · Rio de Janeiro</li></ul></div><div><div class="text-xs" style="color:#FC5D0B; letter-spacing:0.18em; text-transform:uppercase; font-weight:600; margin-bottom:1.1rem;">Acompanhe</div><ul class="text-sm" style="list-style:none; margin:0; padding:0; color:rgba(250,245,238,0.70); font-weight:300; line-height:1.6;"><li style="margin-bottom:0.55rem;"><a href="https://instagram.com/nata_supply" target="_blank" rel="noopener" style="color: rgba(250,245,238,0.70); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='#FAF5EE'" onmouseout="this.style.color='rgba(250,245,238,0.70)'">Instagram @nata_supply</a></li><li style="margin-bottom:0.55rem;"><a href="https://www.reclameaqui.com.br/empresa/natasupply/" target="_blank" rel="noopener" style="color: rgba(250,245,238,0.70); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='#FAF5EE'" onmouseout="this.style.color='rgba(250,245,238,0.70)'">Reclame Aqui</a></li></ul></div><div><div class="text-xs" style="color:#FC5D0B; letter-spacing:0.18em; text-transform:uppercase; font-weight:600; margin-bottom:1.1rem;">Navegar</div><ul class="text-sm" style="list-style:none; margin:0; padding:0; color:rgba(250,245,238,0.70); font-weight:300; line-height:1.6;"><li style="margin-bottom:0.55rem;"><a href="index.html" style="color: rgba(250,245,238,0.70); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='#FAF5EE'" onmouseout="this.style.color='rgba(250,245,238,0.70)'">Início</a></li><li style="margin-bottom:0.55rem;"><a href="planos.html" style="color: rgba(250,245,238,0.70); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='#FAF5EE'" onmouseout="this.style.color='rgba(250,245,238,0.70)'">Modelos de parceria</a></li><li style="margin-bottom:0.55rem;"><a href="parceiro.html" style="color: rgba(250,245,238,0.70); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='#FAF5EE'" onmouseout="this.style.color='rgba(250,245,238,0.70)'">Seja parceiro</a></li><li style="margin-bottom:0.55rem;"><a href="cotacao.html" style="color: rgba(250,245,238,0.70); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='#FAF5EE'" onmouseout="this.style.color='rgba(250,245,238,0.70)'">Solicitar cotação</a></li></ul></div><div><div class="text-xs" style="color:#FC5D0B; letter-spacing:0.18em; text-transform:uppercase; font-weight:600; margin-bottom:1.1rem;">Políticas</div><ul class="text-sm" style="list-style:none; margin:0; padding:0; color:rgba(250,245,238,0.70); font-weight:300; line-height:1.6;"><li style="margin-bottom:0.55rem;"><a href="repasse.html" style="color: rgba(250,245,238,0.70); text-decoration: none; transition: color 0.3s;" onmouseover="this.style.color='#FAF5EE'" onmouseout="this.style.color='rgba(250,245,238,0.70)'">Repasse ao parceiro</a></li></ul></div>
+</div>
+<div style="border-top: 1px solid rgba(255,255,255,0.06); padding-top: 1.5rem; display:flex; flex-wrap:wrap; gap:1rem; justify-content:space-between;">
+<div class="text-xs" style="color: rgba(250,245,238,0.55);">© 2026 Nata Supply. Todos os direitos reservados.</div>
+<div class="text-xs" style="color: rgba(250,245,238,0.55);">Resende · RJ</div>
+</div>
+</div>
+</footer>
+</div>
+<!-- scripts -->
+<!-- Cena 3D, loop de animacao e sequencias de scroll -->
+<script src="assets/js/scene-and-animations.js"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+[
+ {
+  "arquivo": "assets/img/mercearia.jpg",
+  "banco": "pexels",
+  "autor": "ha ha",
+  "licenca": "Pexels License (uso comercial, sem atribuicao obrigatoria)",
+  "fonte": "https://www.pexels.com/photo/shelves-in-grocery-store-16211537/",
+  "dim": "5962x3975",
+  "kb": 380
+ },
+ {
+  "arquivo": "assets/img/bebidas.jpg",
+  "banco": "pexels",
+  "autor": "Pixabay",
+  "licenca": "Pexels License (uso comercial, sem atribuicao obrigatoria)",
+  "fonte": "https://www.pexels.com/photo/pile-of-beverage-crates-533353/",
+  "dim": "4309x2873",
+  "kb": 730
+ },
+ {
+  "arquivo": "assets/img/cereais.jpg",
+  "banco": "pexels",
+  "autor": "Joaquin Reyes Ramos",
+  "licenca": "Pexels License (uso comercial, sem atribuicao obrigatoria)",
+  "fonte": "https://www.pexels.com/photo/close-up-of-raw-rice-with-metal-scoop-38781904/",
+  "dim": "4096x3072",
+  "kb": 354
+ },
+ {
+  "arquivo": "assets/img/oleos.jpg",
+  "banco": "pexels",
+  "autor": "cottonbro studio",
+  "licenca": "Pexels License (uso comercial, sem atribuicao obrigatoria)",
+  "fonte": "https://www.pexels.com/photo/ingredients-in-glass-jars-5590955/",
+  "dim": "5935x3957",
+  "kb": 244
+ },
+ {
+  "arquivo": "assets/img/racao.jpg",
+  "banco": "pexels",
+  "autor": "MART  PRODUCTION",
+  "licenca": "Pexels License (uso comercial, sem atribuicao obrigatoria)",
+  "fonte": "https://www.pexels.com/photo/dog-food-in-a-stainless-steel-bowl-8434641/",
+  "dim": "6000x4000",
+  "kb": 222
+ },
+ {
+  "arquivo": "assets/img/descartaveis.jpg",
+  "banco": "pexels",
+  "autor": "Tima Miroshnichenko",
+  "licenca": "Pexels License (uso comercial, sem atribuicao obrigatoria)",
+  "fonte": "https://www.pexels.com/photo/brown-cardboard-boxes-on-a-concrete-ground-6169055/",
+  "dim": "5989x3993",
+  "kb": 205
+ }
+]

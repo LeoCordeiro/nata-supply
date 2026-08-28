@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://natasupply.com.br/sitemap.xml
